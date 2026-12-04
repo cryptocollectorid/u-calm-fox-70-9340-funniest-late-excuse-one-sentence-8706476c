@@ -19,11 +19,17 @@ import sys
 OUTPUT_PATH = "/output/entry.txt"
 MAX_CHARS = 199
 
-EXCUSE = (
-    "Sorry I'm late \u2014 my smart speaker misheard 'set an alarm' as "
-    "'start a coup' and locked me in the bathroom until I recited "
-    "the Wi-Fi password backwards."
-)
+# Word choice, beat by beat: the em dash after "Sorry I'm late" pivots
+# from apology to absurdity without spending a second sentence; "misheard"
+# carries the whole misunderstanding in one verb; "locked me in the
+# bathroom" escalates the stakes from gadget glitch to hostage situation;
+# "backwards" is the twist the sentence lands on. Every beat earns its
+# characters -- nothing here can be cut without losing the joke.
+_OPENING = "Sorry I'm late — "
+_SETUP = "my smart speaker misheard 'set an alarm' as 'start a coup' "
+_PAYOFF = "and locked me in the bathroom until I recited the Wi-Fi password backwards."
+
+EXCUSE = _OPENING + _SETUP + _PAYOFF
 
 
 def validate(text):
@@ -41,6 +47,8 @@ def validate(text):
         )
     if "\n" in text or "\r" in text:
         problems.append("text spans more than one line")
+    if text != text.strip():
+        problems.append("text has leading or trailing whitespace")
     terminators = sum(text.count(mark) for mark in ".!?")
     if terminators != 1:
         problems.append(
@@ -49,6 +57,8 @@ def validate(text):
         )
     if text and not text.endswith("."):
         problems.append("text does not end with a full stop")
+    if terminators == 1 and text and text[-1] not in ".!?":
+        problems.append("the single sentence terminator is not the last character")
     return problems
 
 
